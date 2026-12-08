@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Stay Sharp">
 <meta name="theme-color" content="#17223b">
 <title>Stay Sharp</title>
-<meta name="claude:search" content="Stay Sharp is a brain training game with a daily workout of five short puzzles, one each from numbers, logic, memory, words and spatial. It includes mental arithmetic, 2048, Sudoku, a code breaking game, Lights Out, Minesweeper, sequence recall, matching pairs, 2-back, anagrams, a five-letter word guessing game, sliding tiles, pipes, box pushing, calcudoku, nonograms, colour sort, a tray and cup queue puzzle and a triangle shape-fitting puzzle, with best scores and a daily streak. Clean squared-paper look in light and dark.">
+<meta name="claude:search" content="Stay Sharp is a brain training game with a daily workout of five short puzzles, one each from numbers, logic, memory, words and spatial. It includes mental arithmetic, 2048, Sudoku, a code breaking game, Lights Out, Minesweeper, sequence recall, matching pairs, 2-back, anagrams, a five-letter word guessing game, sliding tiles, pipes, box pushing, calcudoku, nonograms, colour sort, pattern matrices, a numbers target game, a tray and cup queue puzzle and a triangle shape-fitting puzzle, with levels that adapt, a personal rating and a daily streak. Clean squared-paper look in light and dark.">
 <style>
 /* Plan: squared exercise-book paper, ink text, one colour per puzzle category. System fonts only so it looks the same with no connection. */
 :root{--bg:#eef1f6;--surface:#fff;--ink:#17223b;--muted:#5d6883;--line:#d3d9e6;--ok:#1a8f5c;--bad:#d0342c;
@@ -48,12 +48,28 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--surface);flex:none}
 .tick.done{background:var(--ok);border-color:var(--ok)}
 .prog{font-size:14px;color:var(--muted)}
+.form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.fm-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fm-l{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+#fm-n{font:700 34px/1.1 var(--display);font-variant-numeric:tabular-nums}
+#fm-d{margin-left:8px;font-size:13px;color:var(--muted)}
+#fm-s{width:120px;height:40px;flex:none;overflow:visible}
+.fm-r{display:grid;grid-template-columns:72px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.fm-r i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.fm-r i b{display:block;height:100%;background:var(--c);border-radius:4px}
+.fm-r span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.fm-note{margin:0;font-size:12px;color:var(--muted)}
 </style>
 <main id="home" class="wrap">
   <header class="top">
     <div><h1>Stay Sharp</h1><p id="date"></p></div>
     <div class="streak" aria-label="Daily streak"><b id="streak">0</b><span>day streak</span></div>
   </header>
+  <section class="form" aria-label="Your form">
+    <div class="fm-top"><div><span class="fm-l">Sharpness</span><b id="fm-n">1000</b><span id="fm-d"></span></div><svg id="fm-s" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="block" id="fm-c" style="gap:6px"></div>
+    <p class="fm-note">Measured against your own results over time. It is not an IQ score.</p>
+  </section>
   <section class="block">
     <h2>Today's workout</h2>
     <div class="prog" id="prog"></div>
@@ -71,6 +87,9 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .back{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
 .hud{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--c);font-size:18px;white-space:nowrap}
 #how{margin:0;color:var(--muted);font-size:14px}
+.lv{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.lv button{width:36px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;padding:0}
+.lv button:disabled{opacity:.35}
 #stage{display:flex;flex-direction:column;gap:14px;align-items:center;user-select:none;-webkit-user-select:none}
 #stage.off{opacity:.45;pointer-events:none}
 #result{background:var(--surface);border:2px solid var(--c);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
@@ -169,6 +188,16 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .tq-t.free{opacity:1;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
 .tq-t i{width:46%;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.3)}
 
+.mx .cell{color:var(--ink)}
+.mx svg{width:100%;height:100%;display:block}
+.mx .q{font-size:30px;color:var(--c);border-style:dashed;border-width:2px}
+.mo .cell.ok{border-color:var(--ok);border-width:3px}
+.mo .cell.bad{border-color:var(--bad);border-width:3px}
+.tg-n,.tg-o{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tg-n button{min-width:66px;height:56px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:700 22px var(--display)}
+.tg-o button{width:58px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:700 22px var(--display)}
+.tg-n .on,.tg-o .on{background:var(--c);color:var(--surface);border-color:var(--c)}
+
 .calc .cell{position:relative}
 .calc small{position:absolute;top:3px;left:5px;font:600 11px/1 var(--body);color:var(--muted)}
 
@@ -213,6 +242,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     <div class="hud" id="hud" aria-live="off"></div>
   </header>
   <p id="how"></p>
+  <div class="lv" id="lv"><button type="button" id="lvd" aria-label="Easier level">&minus;</button><span id="lvt"></span><button type="button" id="lvu" aria-label="Harder level">+</button></div>
   <div id="result" hidden></div>
   <div id="stage"></div>
 </section>
@@ -247,11 +277,11 @@ const GAMES=[
   const q=el('div',{class:'sp-q'}),out=el('div',{class:'sp-in'}),tally=el('p',{class:'note'});
   const show=()=>{out.textContent=inp;tally.textContent=n+' correct'};
   function next(){
-    const t=rnd(4);let x,y,op;
-    if(t===0){x=10+rnd(90);y=10+rnd(90);op='+';ans=x+y}
-    else if(t===1){x=20+rnd(80);y=5+rnd(x-5);op='−';ans=x-y}
-    else if(t===2){x=2+rnd(11);y=2+rnd(11);op='×';ans=x*y}
-    else{y=2+rnd(11);ans=2+rnd(11);x=y*ans;op='÷'}
+    const t=rnd(4),hi=[20,50,100,200,500][a.level-1],m=[5,8,11,14,19][a.level-1],lo=Math.ceil(hi/10);let x,y,op;
+    if(t===0){x=lo+rnd(hi);y=lo+rnd(hi);op='+';ans=x+y}
+    else if(t===1){x=2*lo+rnd(hi);y=1+rnd(x-1);op='−';ans=x-y}
+    else if(t===2){x=2+rnd(m);y=2+rnd(m);op='×';ans=x*y}
+    else{y=2+rnd(m);ans=2+rnd(m);x=y*ans;op='÷'}
     q.textContent=x+' '+op+' '+y;inp='';show();
   }
   function press(d){
@@ -298,12 +328,12 @@ const GAMES=[
   add();add();draw();
  }},
 
-{id:'sudoku6',cat:'num',name:'Mini Sudoku',blurb:'6 by 6 grid, a few minutes',how:'Fill every row, column and box with 1 to 6, no repeats.',low:true,fmt:fmtTime,play:sudoku(6,2,3,16)},
+{id:'sudoku6',cat:'num',name:'Mini Sudoku',blurb:'6 by 6 grid, a few minutes',how:'Fill every row, column and box with 1 to 6, no repeats.',low:true,fmt:fmtTime,play:sudoku(6,2,3,[22,19,16,14,12])},
 {id:'sudoku9',cat:'num',name:'Sudoku',blurb:'The full 9 by 9',how:'Fill every row, column and box with 1 to 9, no repeats.',low:true,long:true,fmt:fmtTime,play:sudoku(9,3,3,36)},
 
-{id:'code',cat:'log',name:'Codebreaker',blurb:'Deduce the hidden four-colour code',how:'Find the hidden code of four colours. Colours can repeat. You have 8 guesses.',low:true,fmt:v=>v+(v===1?' guess':' guesses'),
+{id:'code',cat:'log',name:'Codebreaker',blurb:'Deduce the hidden four-colour code',how:'Find the hidden code of four colours. Colours can repeat and guesses are limited.',low:true,fmt:v=>v+(v===1?' guess':' guesses'),
  play(a){
-  const MAX=8,code=range(4).map(()=>rnd(6));let guess=[],tries=0;
+  const[NC,MAX]=[[4,10],[5,9],[6,8],[6,7],[6,6]][a.level-1],code=range(4).map(()=>rnd(NC));let guess=[],tries=0;
   const log=el('div',{class:'cb-log'}),row=el('div',{class:'cb-row'}),pal=el('div',{class:'cb-pal'});
   const check=btn('Check guess','btn',submit);
   const peg=(k,tag='span')=>el(tag,k==null?{class:'peg'}:{class:'peg k'+k,text:String(k+1)});
@@ -323,7 +353,7 @@ const GAMES=[
     if(tries>=MAX)return a.finish({won:false,msg:'Out of guesses',note:'The code was '+code.map(v=>v+1).join(' ')});
     guess=[];draw();
   }
-  range(6).forEach(k=>{const b=peg(k,'button');b.type='button';b.onclick=()=>{if(guess.length<4){guess.push(k);draw()}};pal.append(b)});
+  range(NC).forEach(k=>{const b=peg(k,'button');b.type='button';b.onclick=()=>{if(guess.length<4){guess.push(k);draw()}};pal.append(b)});
   a.stage.append(log,row,pal,check,el('p',{class:'note',text:'Tap a colour to add it. Tap a slot to take it back.'}));
   draw();
  }},
@@ -332,7 +362,7 @@ const GAMES=[
  play(a){
   const g=Array(25).fill(false);let moves=0;
   const tog=i=>{const r=Math.floor(i/5),c=i%5;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([y,x])=>{const R=r+y,C=c+x;if(R>=0&&R<5&&C>=0&&C<5)g[R*5+C]=!g[R*5+C]})};
-  do{g.fill(false);shuffle(range(25)).slice(0,6+rnd(4)).forEach(tog)}while(!g.some(v=>v));
+  do{g.fill(false);shuffle(range(25)).slice(0,2+a.level*2+rnd(2)).forEach(tog)}while(!g.some(v=>v));
   const board=el('div',{class:'grid lo',style:'--n:5'});
   const cells=range(25).map(i=>board.appendChild(el('button',{type:'button',class:'cell','aria-label':'Light '+(i+1),onclick:()=>{tog(i);moves++;draw();if(!g.some(v=>v))a.finish({score:moves,msg:'All off'})}})));
   const draw=()=>{cells.forEach((c,i)=>c.classList.toggle('on',g[i]));a.hud(moves+' moves')};
@@ -341,7 +371,7 @@ const GAMES=[
 
 {id:'mines',cat:'log',name:'Mines',blurb:'Clear the field without a bang',how:'Numbers show how many mines touch that square. Open every safe square.',low:true,fmt:fmtTime,
  play(a){
-  const W=8,M=10,N=W*W;let mines=null,secs=null,mode='dig',over=false;
+  const W=8,M=[6,8,10,13,16][a.level-1],N=W*W;let mines=null,secs=null,mode='dig',over=false;
   const open=Array(N).fill(false),flag=Array(N).fill(false);
   const nb=i=>{const r=Math.floor(i/W),c=i%W,o=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const R=r+y,C=c+x;if((y||x)&&R>=0&&R<W&&C>=0&&C<W)o.push(R*W+C)}return o};
   const cnt=i=>nb(i).filter(j=>mines[j]).length;
@@ -375,14 +405,14 @@ const GAMES=[
 
 {id:'seq',cat:'mem',name:'Sequence',blurb:'Watch the pattern, repeat it',how:'Watch the squares light up, then tap them in the same order. It grows by one each round.',fmt:v=>v+' long',
  play(a){
-  const seq=[];let pos=0,input=false;
+  const seq=[],gap=[800,700,620,540,460][a.level-1];let pos=0,input=false;
   const board=el('div',{class:'grid sq',style:'--n:3;width:min(100%,330px)'});
   const pads=range(9).map(i=>board.appendChild(el('button',{type:'button',class:'cell','aria-label':'Square '+(i+1),onclick:()=>tap(i)})));
   const flash=(i,ms)=>{pads[i].classList.add('on');a.after(ms,()=>pads[i].classList.remove('on'))};
   function show(){
     input=false;seq.push(rnd(9));a.hud('Watch');
-    seq.forEach((p,k)=>a.after(600+k*650,()=>flash(p,420)));
-    a.after(600+seq.length*650,()=>{input=true;pos=0;a.hud('Your turn')});
+    seq.forEach((p,k)=>a.after(600+k*gap,()=>flash(p,gap*.65)));
+    a.after(600+seq.length*gap,()=>{input=true;pos=0;a.hud('Your turn')});
   }
   function tap(i){
     if(!input)return;
@@ -393,10 +423,10 @@ const GAMES=[
   a.stage.append(board);a.after(300,show);
  }},
 
-{id:'pairs',cat:'mem',name:'Pairs',blurb:'Find the eight matching pairs',how:'Turn over two cards at a time. Find all eight pairs in as few turns as you can.',low:true,fmt:v=>v+' turns',
+{id:'pairs',cat:'mem',name:'Pairs',blurb:'Find the matching pairs',how:'Turn over two cards at a time. Find every pair in as few turns as you can.',low:true,fmt:v=>v+' turns',
  play(a){
-  const sym=['▲','●','■','◆','★','✚','♣︎','♠︎'];
-  const deck=shuffle([...sym,...sym]);let up=[],got=0,moves=0,lock=false;
+  const sym=['▲','●','■','◆','★','✚','♣︎','♠︎','▼','◐','✖︎','♥︎'];
+  const P=[6,8,10,12][a.level-1],use=sym.slice(0,P),deck=shuffle([...use,...use]);let up=[],got=0,moves=0,lock=false;
   const board=el('div',{class:'grid pr',style:'--n:4;width:min(100%,360px)'});
   const cards=deck.map((s,i)=>board.appendChild(el('button',{type:'button',class:'cell','aria-label':'Card '+(i+1),onclick:()=>tap(i)})));
   const turn=(i,on)=>{cards[i].classList.toggle('up',on);cards[i].textContent=on?deck[i]:''};
@@ -405,15 +435,15 @@ const GAMES=[
     turn(i,true);up.push(i);
     if(up.length<2)return;
     moves++;a.hud(moves+' turns');const[x,y]=up;up=[];
-    if(deck[x]===deck[y]){cards[x].classList.add('got');cards[y].classList.add('got');if(++got===8)a.after(400,()=>a.finish({score:moves,msg:'All matched'}))}
+    if(deck[x]===deck[y]){cards[x].classList.add('got');cards[y].classList.add('got');if(++got===P)a.after(400,()=>a.finish({score:moves,msg:'All matched'}))}
     else{lock=true;a.after(750,()=>{turn(x,false);turn(y,false);lock=false})}
   }
   a.stage.append(board);a.hud('0 turns');
  }},
 
-{id:'nback',cat:'mem',name:'2-Back',blurb:'Working memory trainer',how:'Letters appear one at a time. Press Match when the letter is the same as the one shown two letters ago.',fmt:v=>v+'% right',
+{id:'nback',cat:'mem',name:'N-Back',blurb:'Working memory trainer',how:'Letters appear one at a time. Press Match when the letter is the same as the one shown a set number of letters earlier.',fmt:v=>v+'% right',
  play(a){
-  const L='BCDFGHKLMNPRST'.split(''),T=22,N=2,seq=[];
+  const L='BCDFGHKLMNPRST'.split(''),[N,dur]=[[1,1800],[2,1800],[2,1400],[3,1800],[3,1400]][a.level-1],T=20+N,seq=[];
   for(let i=0;i<T;i++){if(i>=N&&Math.random()<.3)seq.push(seq[i-N]);else{let c;do c=L[rnd(L.length)];while(i>=N&&c===seq[i-N]);seq.push(c)}}
   let i=-1,pressed=false,right=0;
   const card=el('div',{class:'nb-card'});
@@ -422,14 +452,14 @@ const GAMES=[
   function step(){
     i++;if(i>=T)return a.finish({score:Math.round(right/(T-N)*100),msg:'Round complete'});
     pressed=false;card.className='nb-card';card.textContent=seq[i];match.disabled=i<N;a.hud((i+1)+' of '+T);
-    a.after(1800,()=>{if(i>=N){const m=seq[i]===seq[i-N];if(pressed===m)right++;else if(!pressed)card.classList.add('bad')}match.disabled=true;if(!card.classList.contains('bad')&&!card.classList.contains('ok'))card.textContent=''});
-    a.after(2300,step);
+    a.after(dur,()=>{if(i>=N){const m=seq[i]===seq[i-N];if(pressed===m)right++;else if(!pressed)card.classList.add('bad')}match.disabled=true;if(!card.classList.contains('bad')&&!card.classList.contains('ok'))card.textContent=''});
+    a.after(dur+500,step);
   }
-  a.stage.append(card,match,el('p',{class:'note',text:'A red flash with no press means you missed a match.'}));
+  a.stage.append(card,match,el('p',{class:'note',text:'Match the letter shown '+N+' back. A red flash with no press means you missed one.'}));
   a.after(700,step);
  }},
 
-{id:'anagram',cat:'wrd',name:'Anagrams',blurb:'Unscramble words against the clock',how:'Tap the letters in order to spell the word. 90 seconds.',fmt:v=>v+' solved',
+{id:'anagram',cat:'wrd',name:'Anagrams',blurb:'Unscramble words against the clock',how:'Tap the letters in order to spell the word before the clock runs out.',fmt:v=>v+' solved',
  play(a){
   const pool=shuffle(WORDS.slice());let n=0,word='',tiles=[],built=[],busy=false;
   const ans=el('div',{class:'an-row an-ans'}),rack=el('div',{class:'an-row an-rack'}),tally=el('p',{class:'note'});
@@ -450,20 +480,22 @@ const GAMES=[
     else{ans.classList.add('bad','shake');a.after(450,()=>{tiles.forEach(t=>t.used=false);built=[];busy=false;ans.className='an-row an-ans';draw()})}
   }
   a.stage.append(ans,rack,tally,btn('Skip this word','btn ghost',()=>{if(!busy)next()}));
-  next();a.countdown(90,()=>a.finish({score:n,msg:'Time',note:busy?null:'Last word was '+word.toUpperCase()}));
+  next();a.countdown([120,105,90,75,60][a.level-1],()=>a.finish({score:n,msg:'Time',note:busy?null:'Last word was '+word.toUpperCase()}));
  }},
 
 {id:'slide8',cat:'spa',name:'Slide 8',blurb:'Put the tiles back in order',how:'Tap a tile next to the gap to slide it. Put 1 to 8 in order with the gap last.',low:true,fmt:v=>v+' moves',play:slide(3)},
 {id:'slide15',cat:'spa',name:'Slide 15',blurb:'The classic 4 by 4, tougher',how:'Tap a tile next to the gap to slide it. Put 1 to 15 in order with the gap last.',low:true,long:true,fmt:v=>v+' moves',play:slide(4)},
 {id:'trifit',cat:'spa',name:'Triangle Fit',blurb:'Fit the pieces into the outline',how:'Drag every piece into the outline until it is filled exactly. Pieces do not rotate.',low:true,fmt:fmtTime,play:triFit},
-{id:'sort4',cat:'log',name:'Colour Sort',blurb:'Sort the colours into their own tubes',how:'Tap a tube, then another to pour its top colour across. You can pour only onto the same colour or into an empty tube.',low:true,fmt:v=>v+' moves',play:colourSort(4,2)},
+{id:'sort4',cat:'log',name:'Colour Sort',blurb:'Sort the colours into their own tubes',how:'Tap a tube, then another to pour its top colour across. You can pour only onto the same colour or into an empty tube.',low:true,fmt:v=>v+' moves',play:colourSort(0,2)},
 {id:'sort6',cat:'log',name:'Colour Sort 6',blurb:'Six colours, eight tubes',how:'Tap a tube, then another to pour its top colour across. You can pour only onto the same colour or into an empty tube.',low:true,long:true,fmt:v=>v+' moves',play:colourSort(6,2)},
 {id:'trayq',cat:'log',name:'Tray Queue',blurb:'Free the right trays to catch the cups',how:'Cups arrive in the order shown. Tap a tray to move it to the dock, where it catches cups of its colour and leaves when full. A tray can leave the box only when nothing is above it. Keep the dock from jamming.',low:true,fmt:fmtTime,play:trayQueue},
+{id:'matrix',cat:'log',name:'Matrix',blurb:'Find the piece that completes the pattern',how:'Each row and column follows a rule. Pick the option that belongs in the empty square. Eight puzzles a round.',fmt:v=>v+' of 8',play:matrix},
+{id:'target',cat:'num',name:'Target',blurb:'Combine the numbers to hit the target',how:'Tap a number, an operation, then another number to combine them. Reach the target exactly. You do not have to use every number.',low:true,fmt:fmtTime,play:target},
 {id:'calc4',cat:'num',name:'Calcudoku',blurb:'Sudoku with arithmetic cages',how:'Fill each row and column with 1 to 4, no repeats. The numbers in each outlined cage must make its target using its sign.',low:true,fmt:fmtTime,play:calcu(4)},
 {id:'calc5',cat:'num',name:'Calcudoku 5',blurb:'The bigger 5 by 5 version',how:'Fill each row and column with 1 to 5, no repeats. The numbers in each outlined cage must make its target using its sign.',low:true,long:true,fmt:fmtTime,play:calcu(5)},
-{id:'nono5',cat:'log',name:'Nonogram',blurb:'Shade squares to match the clues',how:'Each clue lists the runs of shaded squares in that row or column, in order, with at least one gap between runs.',low:true,fmt:fmtTime,play:nono(5)},
+{id:'nono5',cat:'log',name:'Nonogram',blurb:'Shade squares to match the clues',how:'Each clue lists the runs of shaded squares in that row or column, in order, with at least one gap between runs.',low:true,fmt:fmtTime,play:nono(0)},
 {id:'nono10',cat:'log',name:'Nonogram 10',blurb:'A full 10 by 10 picture grid',how:'Each clue lists the runs of shaded squares in that row or column, in order, with at least one gap between runs.',low:true,long:true,fmt:fmtTime,play:nono(10)},
-{id:'pipes5',cat:'spa',name:'Pipes',blurb:'Turn the tiles to join every pipe',how:'Tap a tile to turn it. Join every pipe into one network with no open ends.',low:true,fmt:fmtTime,play:pipes(5)},
+{id:'pipes5',cat:'spa',name:'Pipes',blurb:'Turn the tiles to join every pipe',how:'Tap a tile to turn it. Join every pipe into one network with no open ends.',low:true,fmt:fmtTime,play:pipes(0)},
 {id:'pipes7',cat:'spa',name:'Pipes 7',blurb:'A bigger 7 by 7 network',how:'Tap a tile to turn it. Join every pipe into one network with no open ends.',low:true,long:true,fmt:fmtTime,play:pipes(7)},
 {id:'boxpush',cat:'spa',name:'Box Push',blurb:'Push every box onto a target',how:'Swipe or use the arrows to move. Push each box onto a green dot. You can only push, never pull.',low:true,fmt:v=>v+' moves',play:boxPush},
 {id:'five',cat:'wrd',name:'Five Letters',blurb:'Find the hidden word in six guesses',how:'Guess the five-letter word. Green is the right letter in the right place. Amber is in the word but in a different place.',low:true,fmt:v=>v+(v===1?' guess':' guesses'),
@@ -493,8 +525,8 @@ const GAMES=[
  }}
 ];
 
-function colourSort(k,spare){return a=>{
-  const CAP=4,T=k+spare,cols=['#e5484d','#d98a00','#30a46c','#3b82f6','#8e4ec6','#0e8fa3'];
+function colourSort(k0,spare){return a=>{
+  const k=k0||2+a.level,CAP=4,T=k+spare,cols=['#e5484d','#d98a00','#30a46c','#3b82f6','#8e4ec6','#0e8fa3'];
   const solved=t=>t.every(x=>!x.length||(x.length===CAP&&x.every(v=>v===x[0])));
   const can=(t,i,j)=>i!==j&&t[i].length>0&&t[j].length<CAP&&(!t[j].length||t[j][t[j].length-1]===t[i][t[i].length-1]);
   const pour=(t,i,j)=>{const c=t[i][t[i].length-1];while(t[i].length&&t[i][t[i].length-1]===c&&t[j].length<CAP)t[j].push(t[i].pop())};
@@ -534,7 +566,7 @@ function colourSort(k,spare){return a=>{
 }}
 
 function trayQueue(a){
-  const W=6,HT=6,K=4,SLOTS=3,cols=['#e5484d','#3b82f6','#30a46c','#d98a00'];
+  const W=6,HT=6,K=[3,4,4,5,5][a.level-1],GS=[2,2,3,2,3][a.level-1],SLOTS=3,cols=['#e5484d','#3b82f6','#30a46c','#d98a00','#8e4ec6'];
   const g=Array(W*HT).fill(-1),trays=[],queue=[];
   /* pack the box with rectangular trays */
   for(let i=0;i<W*HT;i++){
@@ -553,7 +585,7 @@ function trayQueue(a){
   {
     const left=new Set(trays.map(t=>t.id)),act=[],need=new Map();
     while(left.size||act.length){
-      while(act.length<2&&left.size){const fr=trays.filter(t=>left.has(t.id)&&free(t,o=>left.has(o.id))),t=fr[rnd(fr.length)];left.delete(t.id);act.push(t);need.set(t.id,t.cap)}
+      while(act.length<GS&&left.size){const fr=trays.filter(t=>left.has(t.id)&&free(t,o=>left.has(o.id))),t=fr[rnd(fr.length)];left.delete(t.id);act.push(t);need.set(t.id,t.cap)}
       const col=act[rnd(act.length)].col,tgt=act.find(t=>t.col===col);
       queue.push(col);need.set(tgt.id,need.get(tgt.id)-1);if(!need.get(tgt.id))act.splice(act.indexOf(tgt),1);
     }
@@ -589,6 +621,77 @@ function trayQueue(a){
     t.state='dock';dock.push(t);draw();if(!flowing){flowing=true;step()}
   }
   a.stage.append(qEl,dEl,bEl,el('p',{class:'note',text:'Bright trays are free to leave through the top. Faded ones are blocked.'}));
+  const secs=a.clock();draw();
+}
+
+function matrix(a){
+  const L=a.level,ROUNDS=8,ATTR=['shape','count','fill','size'];let n=0,right=0,cur,lock=false;
+  function fig(f){
+    const pos=[[[30,30]],[[18,30],[42,30]],[[30,18],[17,41],[43,41]]][f.count],r=[6,8.5,11][f.size];let s='';
+    pos.forEach(([x,y])=>{
+      const at=f.fill===0?'fill="none"':f.fill===1?'fill="currentColor"':'fill="currentColor" fill-opacity=".35"';
+      if(f.shape===0)s+=`<circle cx="${x}" cy="${y}" r="${r}" ${at}/>`;
+      else if(f.shape===1)s+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${at}/>`;
+      else if(f.shape===2)s+=`<polygon points="${x},${y-r} ${x+r},${y+r*.85} ${x-r},${y+r*.85}" ${at}/>`;
+      else{const t=r*.38;s+=`<polygon points="${x-t},${y-r} ${x+t},${y-r} ${x+t},${y-t} ${x+r},${y-t} ${x+r},${y+t} ${x+t},${y+t} ${x+t},${y+r} ${x-t},${y+r} ${x-t},${y+t} ${x-r},${y+t} ${x-r},${y-t} ${x-t},${y-t}" ${at}/>`}
+    });
+    return `<svg viewBox="0 0 60 60" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
+  }
+  /* each property is fixed, changes across, changes down, or appears once per row and column */
+  function make(){
+    const nVar=L<=1?1:L<=2?2:L<=4?3:4,vary=shuffle(ATTR.slice()).slice(0,nVar),rules={};
+    const types=L<=1?['row','col']:L<=3?['row','col','latin']:['latin','anti','latin','anti','row','col'];
+    ATTR.forEach(k=>{rules[k]={type:vary.includes(k)?types[rnd(types.length)]:'const',vals:shuffle(range(k==='shape'?4:3)).slice(0,3)}});
+    const cell=(r,c)=>{const f={};ATTR.forEach(k=>{const{type,vals}=rules[k];f[k]=vals[type==='const'?0:type==='row'?c:type==='col'?r:type==='latin'?(r+c)%3:(r-c+3)%3]});return f};
+    const ans=cell(2,2),keyOf=f=>ATTR.map(k=>f[k]).join(''),opts=[ans],seen=new Set([keyOf(ans)]);let guard=0;
+    while(opts.length<6&&guard++<500){const f={...ans};shuffle((Math.random()<.75?vary:ATTR).slice()).slice(0,1+rnd(2)).forEach(k=>{f[k]=rnd(k==='shape'?4:3)});const kk=keyOf(f);if(!seen.has(kk)){seen.add(kk);opts.push(f)}}
+    return{cell,ans,opts:shuffle(opts)};
+  }
+  const grid=el('div',{class:'grid mx',style:'--n:3;width:min(100%,270px)'}),ops=el('div',{class:'grid mx mo',style:'--n:3;width:min(100%,270px)'}),tally=el('p',{class:'note'});
+  function show(){
+    cur=make();lock=false;grid.innerHTML='';ops.innerHTML='';a.hud((n+1)+' of '+ROUNDS);tally.textContent=right+' right so far';
+    for(let i=0;i<9;i++){const d=el('div',{class:'cell'+(i===8?' q':'')});d.innerHTML=i===8?'?':fig(cur.cell(Math.floor(i/3),i%3));grid.append(d)}
+    cur.opts.forEach((f,i)=>{const b=el('button',{type:'button',class:'cell','aria-label':'Option '+(i+1)});b.innerHTML=fig(f);b.onclick=()=>pick(f,b);ops.append(b)});
+  }
+  function pick(f,b){
+    if(lock)return;lock=true;const ok=f===cur.ans;if(ok)right++;
+    b.classList.add(ok?'ok':'bad');if(!ok)ops.children[cur.opts.indexOf(cur.ans)].classList.add('ok');
+    grid.lastChild.innerHTML=fig(cur.ans);grid.lastChild.classList.remove('q');n++;
+    a.after(ok?650:1600,()=>n>=ROUNDS?a.finish({score:right,msg:'Round complete'}):show());
+  }
+  a.stage.append(grid,el('p',{class:'note',text:'Which one completes the pattern?'}),ops,tally);show();
+}
+
+function target(a){
+  const L=a.level,k=[3,3,4,5,6][L-1],lo=[20,101,101,101,201][L-1],hi=[99,400,999,999,999][L-1],X='\u00d7',M='\u2212',Dv='\u00f7';
+  let nums,goal,steps;
+  for(let t=0;t<5000&&goal==null;t++){
+    const big=shuffle([25,50,75,100]).slice(0,L<2?0:1+rnd(2)),small=shuffle([1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10]).slice(0,6-big.length);
+    nums=shuffle([...big,...small]);const use=shuffle(nums.slice()).slice(0,k);let acc=use[0],ok=true;steps=[];
+    for(let i=1;i<use.length;i++){
+      const m=use[i],ops=['+','+',X,X];if(acc>m)ops.push(M);if(m>1&&acc%m===0)ops.push(Dv);
+      const op=ops[rnd(ops.length)],v=op==='+'?acc+m:op===X?acc*m:op===M?acc-m:acc/m;
+      if(v>9999||m===1&&op===X){ok=false;break}steps.push(acc+' '+op+' '+m+' = '+v);acc=v;
+    }
+    if(ok&&acc>=lo&&acc<=hi&&!nums.includes(acc))goal=acc;
+  }
+  if(goal==null){goal=nums[0]+nums[1];steps=[nums[0]+' + '+nums[1]+' = '+goal]}
+  let tiles=nums.slice(),sel=-1,op=null;const hist=[];
+  const tg=el('div',{class:'sp-q',text:String(goal)}),row=el('div',{class:'tg-n'}),opsEl=el('div',{class:'tg-o'}),log=el('p',{class:'note',text:'Tap a number to start.'});
+  function draw(){
+    row.innerHTML='';tiles.forEach((v,i)=>{if(v!=null)row.append(btn(String(v),i===sel?'on':'',()=>tapN(i)))});
+    opsEl.innerHTML='';['+',M,X,Dv].forEach(o=>opsEl.append(btn(o,o===op?'on':'',()=>{if(sel>=0){op=o;draw()}})));
+  }
+  function tapN(i){
+    if(sel<0||op==null||i===sel){sel=sel===i?-1:i;op=null;return draw()}
+    const x=tiles[sel],y=tiles[i],v=op==='+'?x+y:op===X?x*y:op===M?x-y:x/y;
+    if(v<=0||!Number.isInteger(v)){row.classList.add('shake');a.after(300,()=>row.classList.remove('shake'));log.textContent='That does not give a whole number above zero.';return}
+    hist.push(tiles.slice());log.textContent=x+' '+op+' '+y+' = '+v;tiles[sel]=null;tiles[i]=v;sel=i;op=null;draw();
+    if(v===goal)a.finish({score:secs(),msg:'Target hit'});
+  }
+  const undo=()=>{const h=hist.pop();if(!h)return;tiles=h;sel=-1;op=null;log.textContent='';draw()};
+  const reset=()=>{tiles=nums.slice();hist.length=0;sel=-1;op=null;log.textContent='';draw()};
+  a.stage.append(el('p',{class:'note',text:'Target'}),tg,row,opsEl,log,el('div',{class:'rowb'},btn('Undo','btn ghost',undo),btn('Start again','btn ghost',reset),btn('Show a solution','btn ghost',()=>a.finish({won:false,msg:'One way to do it',note:steps.join(',  ')}))));
   const secs=a.clock();draw();
 }
 
@@ -637,7 +740,8 @@ function calcu(n){return a=>{
   const secs=a.clock();draw();
 }}
 
-function nono(n){return a=>{
+function nono(n0){return a=>{
+  const n=n0||[5,6,7,8][a.level-1];
   const clueOf=l=>{const o=[];let k=0;l.forEach(v=>{if(v)k++;else if(k){o.push(k);k=0}});if(k)o.push(k);return o};
   const opts=(clue,len)=>{const out=[];(function rec(i,pos,arr){if(i===clue.length){out.push(arr.concat(Array(len-arr.length).fill(0)));return}const rest=clue.slice(i+1).reduce((s,v)=>s+v+1,0);for(let p=pos;p+clue[i]+rest<=len;p++)rec(i+1,p+clue[i]+1,arr.concat(Array(p-arr.length).fill(0),Array(clue[i]).fill(1)))})(0,0,[]);return out};
   const solvable=(R,C)=>{
@@ -664,8 +768,8 @@ function nono(n){return a=>{
   const secs=a.clock();draw();
 }}
 
-function pipes(w){return a=>{
-  const N=w*w,D=[[-1,0,1,4],[0,1,2,8],[1,0,4,1],[0,-1,8,2]],src=Math.floor(N/2);
+function pipes(w0){return a=>{
+  const w=w0||[4,5,6,7][a.level-1],N=w*w,D=[[-1,0,1,4],[0,1,2,8],[1,0,4,1],[0,-1,8,2]],src=Math.floor(N/2);
   const m=Array(N).fill(0),seen=[rnd(N)],inTree=new Set(seen);
   while(seen.length<N){const i=seen[rnd(seen.length)],[dr,dc,b,o]=D[rnd(4)],R=Math.floor(i/w)+dr,C=i%w+dc;if(R<0||R>=w||C<0||C>=w)continue;const j=R*w+C;if(inTree.has(j))continue;m[i]|=b;m[j]|=o;inTree.add(j);seen.push(j)}
   const rot=x=>((x<<1)&15)|(x>>3);
@@ -681,14 +785,14 @@ function pipes(w){return a=>{
 }}
 
 function boxPush(a){
-  const W=7,N=W*W;let wall,goals,box0,me0;
+  const W=7,N=W*W,NB=[2,3,3,4][a.level-1];let wall,goals,box0,me0,MP=[6,10,14,14][a.level-1];
   const reach=from=>{const s=new Set([from]),st=[from];while(st.length){const i=st.pop();for(const d of[-W,W,-1,1]){const j=i+d;if(!wall[j]&&!s.has(j)){s.add(j);st.push(j)}}}return s};
   function gen(){
     wall=range(N).map(i=>{const r=Math.floor(i/W),c=i%W;return r===0||c===0||r===W-1||c===W-1});
-    shuffle(range(N).filter(i=>!wall[i])).slice(0,2+rnd(3)).forEach(i=>{wall[i]=true});
+    shuffle(range(N).filter(i=>!wall[i])).slice(0,2+rnd(3)+(a.level>2?1:0)).forEach(i=>{wall[i]=true});
     const floor=range(N).filter(i=>!wall[i]);
     if(reach(floor[0]).size!==floor.length)return false;
-    goals=new Set(shuffle(floor.slice()).slice(0,3));
+    goals=new Set(shuffle(floor.slice()).slice(0,NB));
     const box=new Set(goals);let me=shuffle(floor.filter(i=>!box.has(i)))[0],pulls=0;
     /* play backwards from the solved position, pulling boxes off their targets, so it can always be solved */
     for(let k=0;k<400;k++){
@@ -696,10 +800,10 @@ function boxPush(a){
       for(const d of ds){const to=me+d;if(wall[to]||box.has(to))continue;if(box.has(me-d)&&Math.random()<.75){box.delete(me-d);box.add(me);me=to;pulls++;moved=true;break}}
       if(!moved)for(const d of ds){const to=me+d;if(wall[to]||box.has(to))continue;me=to;break}
     }
-    if([...box].some(b=>goals.has(b))||pulls<10)return false;
+    if([...box].some(b=>goals.has(b))||pulls<MP)return false;
     box0=[...box];me0=me;return true;
   }
-  let t=0;while(!gen()&&++t<2000);
+  let t=0;while(!gen()){if(++t%1500===0)MP=Math.max(2,MP-4)}
   let box=new Set(box0),me=me0,moves=0;const hist=[];
   const board=el('div',{class:'grid bx',style:'--n:'+W});
   const cells=range(N).map(i=>board.appendChild(el('div',{class:'cell'+(wall[i]?' wall':'')+(goals.has(i)?' goal':'')},el('i'))));
@@ -743,7 +847,7 @@ function triFit(a){
   for(;;){
     const un=shuffle(cells.filter(p=>!owner.has(key(...p))));if(!un.length)break;
     un.sort((p,q)=>freeN(...p).length-freeN(...q).length);
-    const id=groups.length,grp=[un[0]],target=3+rnd(3);owner.set(key(...un[0]),id);
+    const id=groups.length,grp=[un[0]],target=[4+rnd(3),3+rnd(3),3+rnd(2)][a.level-1];owner.set(key(...un[0]),id);
     while(grp.length<target){const fr=grp.flatMap(p=>freeN(...p));if(!fr.length)break;const n=fr[rnd(fr.length)];owner.set(key(...n),id);grp.push(n)}
     groups.push(grp);
   }
@@ -808,14 +912,14 @@ function triFit(a){
 }
 
 function sudoku(n,br,bc,keep){return a=>{
-  const N=n*n;
+  const N=n*n,kp=Array.isArray(keep)?keep[a.level-1]:keep;
   const cands=(g,i)=>{const r=Math.floor(i/n),c=i%n,u=new Set();for(let k=0;k<n;k++){u.add(g[r*n+k]);u.add(g[k*n+c])}const r0=r-r%br,c0=c-c%bc;for(let y=0;y<br;y++)for(let x=0;x<bc;x++)u.add(g[(r0+y)*n+c0+x]);const o=[];for(let v=1;v<=n;v++)if(!u.has(v))o.push(v);return o};
   const pick=g=>{let b=-1,bl=null;for(let i=0;i<N;i++)if(!g[i]){const c=cands(g,i);if(!bl||c.length<bl.length){b=i;bl=c;if(c.length<2)break}}return[b,bl]};
   const fill=g=>{const[b,c]=pick(g);if(b<0)return true;for(const v of shuffle(c)){g[b]=v;if(fill(g))return true}g[b]=0;return false};
   const count=(g,lim)=>{const[b,c]=pick(g);if(b<0)return 1;let t=0;for(const v of c){g[b]=v;t+=count(g,lim-t);if(t>=lim)break}g[b]=0;return t};
   const sol=Array(N).fill(0);fill(sol);
   const puz=sol.slice();let left=N;
-  for(const i of shuffle(range(N))){if(left<=keep)break;const v=puz[i];puz[i]=0;if(count(puz.slice(),2)!==1)puz[i]=v;else left--}
+  for(const i of shuffle(range(N))){if(left<=kp)break;const v=puz[i];puz[i]=0;if(count(puz.slice(),2)!==1)puz[i]=v;else left--}
   const cur=puz.slice();let sel=cur.findIndex(v=>!v);
   const board=el('div',{class:'grid sudo',style:'--n:'+n});
   const cells=range(N).map(i=>{const r=Math.floor(i/n),c=i%n;
@@ -853,6 +957,14 @@ function slide(w){return a=>{
   a.stage.append(board);draw();
 }}
 
+/* ---------- levels: how many each game has, and for scored games what counts as a good (1) or poor (-1) round ---------- */
+const LEVELS={sprint:[5,s=>s>=12?1:s<6?-1:0],sudoku6:[5],code:[5],lights:[5],mines:[5],seq:[5,s=>s>=8?1:s<5?-1:0],
+  pairs:[4,(s,l)=>{const P=[6,8,10,12][l-1];return s<=P*2?1:s>P*3?-1:0}],nback:[5,s=>s>=85?1:s<60?-1:0],anagram:[5,s=>s>=8?1:s<4?-1:0],
+  trifit:[3],sort4:[4],trayq:[5],nono5:[4],pipes5:[4],boxpush:[4],matrix:[5,s=>s>=7?1:s<=4?-1:0],target:[5]};
+GAMES.forEach(g=>{const l=LEVELS[g.id];if(l){g.max=l[0];g.judge=l[1]}});
+const getLevel=g=>g.max?Math.min(g.max,Math.max(1,store.get('lvl',{})[g.id]||Math.min(2,g.max))):1;
+const overall=rate=>Math.round(Object.keys(CATS).reduce((s,c)=>s+(rate[c]||1000),0)/5);
+
 /* ---------- daily workout ---------- */
 const todayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seeded(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -871,6 +983,16 @@ function renderHome(){
   $('#streak').textContent=streak();
   const n=today.filter(g=>done.includes(g.id)).length;
   $('#prog').textContent=n===today.length?'All five done. See you tomorrow.':n+' of '+today.length+' done. About ten minutes in total.';
+  const rate=store.get('rate',{}),hist=store.get('hist',{}),now=overall(rate);
+  const days=Object.keys(hist).sort(),prev=days.filter(d=>d<key).pop();
+  $('#fm-n').textContent=now;
+  const dl=prev?now-hist[prev]:0;$('#fm-d').textContent=prev&&hist[key]!=null?(dl>0?'+':'')+dl+' today':days.length?'':'Play a game to start';
+  const fc=$('#fm-c');fc.innerHTML='';
+  for(const c in CATS){const R=Math.round(rate[c]||1000),bar=el('b');bar.style.width=Math.max(4,Math.min(100,(R-700)/8))+'%';
+    fc.append(el('div',{class:'fm-r',style:'--c:var(--'+c+')'},el('span',{text:CATS[c]}),el('i',null,bar),el('span',{text:String(R)})))}
+  const pts=days.slice(-30).map(d=>hist[d]);while(pts.length<2)pts.unshift(1000);
+  const mn=Math.min(...pts)-5,mx=Math.max(...pts)+5;
+  $('#fm-s').innerHTML='<polyline fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="'+pts.map((v,i)=>(i*120/(pts.length-1)).toFixed(1)+','+(38-(v-mn)/(mx-mn)*36).toFixed(1)).join(' ')+'"/>';
   const card=(g,side)=>{const b=el('button',{type:'button',class:'card',style:'--c:var(--'+g.cat+')',onclick:()=>openGame(g)},
     el('span',{class:'txt'},el('span',{class:'nm',text:g.name}),el('br'),el('span',{class:'bl',text:g.blurb})),side);return b};
   const d=$('#daily');d.innerHTML='';
@@ -878,7 +1000,7 @@ function renderHome(){
   const all=$('#all');all.innerHTML='';
   for(const c in CATS){
     all.append(el('h3',{style:'--c:var(--'+c+')',text:CATS[c]}));
-    GAMES.filter(g=>g.cat===c).forEach(g=>all.append(card(g,el('span',{class:'side',text:best[g.id]!=null?'Best '+g.fmt(best[g.id]):'Not played'}))));
+    GAMES.filter(g=>g.cat===c).forEach(g=>all.append(card(g,el('span',{class:'side',text:g.max?'Level '+getLevel(g)+' of '+g.max:best[g.id]!=null?'Best '+g.fmt(best[g.id]):'Not played'}))));
   }
 }
 
@@ -888,6 +1010,7 @@ const stage=$('#stage'),hud=$('#hud'),result=$('#result');
 function clearTimers(){if(cur){cur.timers.forEach(f=>f());cur.timers=[];cur.key=null}}
 const api={
   stage,
+  get level(){return cur.level},
   hud(t){hud.textContent=t},
   after(ms,fn){const run=cur,gen=cur.gen;const id=setTimeout(()=>{if(cur===run&&cur.gen===gen)fn()},ms);cur.timers.push(()=>clearTimeout(id))},
   every(ms,fn){const run=cur,gen=cur.gen;const id=setInterval(()=>{if(cur===run&&cur.gen===gen)fn()},ms);cur.timers.push(()=>clearInterval(id))},
@@ -895,28 +1018,54 @@ const api={
   clock(){const t0=Date.now(),tick=()=>{hud.textContent=fmtTime(Math.floor((Date.now()-t0)/1000))};tick();api.every(1000,tick);return()=>Math.round((Date.now()-t0)/1000)},
   countdown(s,end){const t1=Date.now()+s*1000,tick=()=>{const left=Math.max(0,Math.ceil((t1-Date.now())/1000));hud.textContent=fmtTime(left);if(left<=0)end()};tick();api.every(250,tick)},
   finish({score=null,won=true,msg,note}){
-    const g=cur.g;clearTimers();cur.gen++;stage.classList.add('off');stage.inert=true;
+    const g=cur.g,lvl=cur.level;clearTimers();cur.gen++;stage.classList.add('off');stage.inert=true;
     const key=todayKey(),done=store.get('done',{}),full=store.get('full',{}),best=store.get('best',{});
     const list=done[key]||(done[key]=[]);if(!list.includes(g.id))list.push(g.id);store.set('done',done);
     const today=picks(key);if(today.every(p=>list.includes(p.id))&&!full[key]){full[key]=true;store.set('full',full)}
-    let isBest=false;
-    if(won&&score!=null){const b=best[g.id];isBest=b==null||(g.low?score<b:score>b);if(isBest){best[g.id]=score;store.set('best',best)}}
+    const bk=g.max?g.id+'@'+lvl:g.id;let isBest=false;
+    if(won&&score!=null){const b=best[bk];isBest=b==null||(g.low?score<b:score>b);if(isBest){best[bk]=score;store.set('best',best)}}
+    /* how the round went against your own record: 1 good, 0.5 middling, 0 poor */
+    let S,verdict;
+    if(g.judge){verdict=score==null?-1:g.judge(score,lvl);S=verdict>0?1:verdict<0?0:.5}
+    else if(!won){verdict=-1;S=0}
+    else{
+      verdict=1;const avg=store.get('avg',{}),rec=avg[bk];
+      S=!rec||score==null?.8:((g.low?score<=rec.m:score>=rec.m)?1:.6);
+      if(score!=null){avg[bk]=rec?{n:rec.n+1,m:rec.m+(score-rec.m)/Math.min(rec.n+1,8)}:{n:1,m:score};store.set('avg',avg)}
+    }
+    /* category rating: harder levels are worth more, like a chess rating */
+    const rate=store.get('rate',{}),R=rate[g.cat]||1000,D=g.max?850+100*lvl:(g.long?1150:1000);
+    rate[g.cat]=Math.round((R+28*(S-1/(1+Math.pow(10,(D-R)/400))))*10)/10;store.set('rate',rate);
+    const hist=store.get('hist',{});hist[key]=overall(rate);store.set('hist',hist);
+    const gain=Math.round(rate[g.cat])-Math.round(R);
+    /* the level moves after two good or two poor rounds in a row */
+    let moved=0;
+    if(g.max){
+      const run=store.get('run',{}),lv=store.get('lvl',{});let r=run[g.id]||0;
+      r=verdict>0?Math.max(r,0)+1:verdict<0?Math.min(r,0)-1:0;
+      if(r>=2&&lvl<g.max){lv[g.id]=lvl+1;moved=1;r=0}else if(r<=-2&&lvl>1){lv[g.id]=lvl-1;moved=-1;r=0}
+      run[g.id]=r;store.set('run',run);store.set('lvl',lv);
+    }
     result.innerHTML='';
     result.append(el('h2',{text:msg||(won?'Done':'Round over')}));
     if(score!=null)result.append(el('p',{class:'sc',text:g.fmt(score)}));
     if(note)result.append(el('p',{text:note}));
-    if(best[g.id]!=null)result.append(el('p',{text:isBest?'New personal best.':'Your best is '+g.fmt(best[g.id])+'.'}));
+    if(won&&verdict>=0&&best[bk]!=null)result.append(el('p',{text:isBest?'New personal best'+(g.max?' at level '+lvl:'')+'.':'Your best'+(g.max?' at level '+lvl:'')+' is '+g.fmt(best[bk])+'.'}));
+    if(moved)result.append(el('p',{text:moved>0?'Level up. Your next round is level '+(lvl+1)+'.':'Dropping to level '+(lvl-1)+' for the next round.'}));
+    result.append(el('p',{text:CATS[g.cat]+' rating '+Math.round(rate[g.cat])+' ('+(gain>0?'+':'')+gain+')'}));
     const acts=el('div',{class:'acts'});
     const nextUp=today.find(p=>!list.includes(p.id));
     if(nextUp)acts.append(btn('Next: '+nextUp.name,'btn',()=>openGame(nextUp)));
-    else if(today.some(p=>p.id===g.id))result.append(el('p',{text:'Today’s workout is complete. Streak: '+streak()+(streak()===1?' day.':' days.')}));
+    else if(today.some(p=>p.id===g.id))result.append(el('p',{text:'Today\u2019s workout is complete. Streak: '+streak()+(streak()===1?' day.':' days.')}));
     acts.append(btn('Play again',nextUp?'btn ghost':'btn',round),btn('Menu','btn ghost',closeGame));
     result.append(acts);result.hidden=false;result.scrollIntoView({block:'nearest'});
   }
 };
 function round(){
   clearTimers();cur.gen++;stage.innerHTML='';stage.classList.remove('off');stage.inert=false;result.hidden=true;hud.textContent='';
-  cur.g.play(api);
+  const g=cur.g;cur.level=getLevel(g);
+  $('#lv').hidden=!g.max;$('#lvt').textContent='Level '+cur.level+' of '+(g.max||1);$('#lvd').disabled=cur.level<=1;$('#lvu').disabled=cur.level>=(g.max||1);
+  g.play(api);
 }
 function openGame(g){
   clearTimers();cur={g,timers:[],key:null,gen:0};
@@ -927,6 +1076,8 @@ function openGame(g){
 }
 function closeGame(){clearTimers();cur=null;stage.innerHTML='';$('#game').hidden=true;$('#home').hidden=false;renderHome();window.scrollTo(0,0)}
 $('#back').addEventListener('click',closeGame);
+function setLevel(d){if(!cur||!cur.g.max)return;const lv=store.get('lvl',{}),run=store.get('run',{});lv[cur.g.id]=Math.min(cur.g.max,Math.max(1,cur.level+d));run[cur.g.id]=0;store.set('lvl',lv);store.set('run',run);round()}
+$('#lvd').addEventListener('click',()=>setLevel(-1));$('#lvu').addEventListener('click',()=>setLevel(1));
 document.addEventListener('keydown',e=>{if(cur&&cur.key&&result.hidden)cur.key(e)});
 renderHome();
 /* offline install: only when hosted as its own site, where a service worker is allowed */
