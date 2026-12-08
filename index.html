@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Stay Sharp">
 <meta name="theme-color" content="#17223b">
 <title>Stay Sharp</title>
-<meta name="claude:search" content="Stay Sharp is a brain training game with a daily workout of five short puzzles, one each from numbers, logic, memory, words and spatial. It includes mental arithmetic, 2048, Sudoku, a code breaking game, Lights Out, Minesweeper, sequence recall, matching pairs, 2-back, anagrams, a five-letter word guessing game, sliding tiles, pipes, box pushing, calcudoku, nonograms, colour sort and a triangle shape-fitting puzzle, with best scores and a daily streak. Clean squared-paper look in light and dark.">
+<meta name="claude:search" content="Stay Sharp is a brain training game with a daily workout of five short puzzles, one each from numbers, logic, memory, words and spatial. It includes mental arithmetic, 2048, Sudoku, a code breaking game, Lights Out, Minesweeper, sequence recall, matching pairs, 2-back, anagrams, a five-letter word guessing game, sliding tiles, pipes, box pushing, calcudoku, nonograms, colour sort, a tray and cup queue puzzle and a triangle shape-fitting puzzle, with best scores and a daily streak. Clean squared-paper look in light and dark.">
 <style>
 /* Plan: squared exercise-book paper, ink text, one colour per puzzle category. System fonts only so it looks the same with no connection. */
 :root{--bg:#eef1f6;--surface:#fff;--ink:#17223b;--muted:#5d6883;--line:#d3d9e6;--ok:#1a8f5c;--bad:#d0342c;
@@ -153,6 +153,21 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .tb{display:flex;flex-direction:column-reverse;gap:3px;width:48px;height:160px;padding:4px;border:2px solid var(--muted);border-top:0;border-radius:0 0 16px 16px;background:var(--surface);transition:transform .12s}
 .tb.sel{transform:translateY(-12px);border-color:var(--c)}
 .tb span{height:34px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 13px/1 var(--display);flex:none}
+
+.tq-q{display:flex;align-items:center;gap:5px;overflow:hidden;width:min(100%,360px);min-height:32px;padding-left:3px}
+.tq-q b{font-size:12px;color:var(--muted);margin-right:3px;flex:none}
+.tq-q i{width:18px;height:18px;border-radius:50%;flex:none}
+.tq-q i.first{width:26px;height:26px;outline:2px solid var(--ink);outline-offset:1px;margin-right:3px}
+.tq-q small{color:var(--muted);font-size:12px;white-space:nowrap}
+.tq-d{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px)}
+.tq-d>div{min-height:58px;border:2px dashed var(--line);border-radius:10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:6px;color:var(--muted);font-size:12px}
+.tq-d>div.on{border-style:solid;border-color:transparent}
+.tq-d i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.3)}
+.tq-d i.f{background:#fff}
+.tq-b{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:3px;width:min(100%,360px);aspect-ratio:1;border:2px solid var(--muted);border-top:2px dashed var(--muted);border-radius:8px;padding:3px;background:var(--surface)}
+.tq-t{border:0;border-radius:8px;padding:0;display:grid;place-items:center;opacity:.45}
+.tq-t.free{opacity:1;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.tq-t i{width:46%;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.3)}
 
 .calc .cell{position:relative}
 .calc small{position:absolute;top:3px;left:5px;font:600 11px/1 var(--body);color:var(--muted)}
@@ -443,6 +458,7 @@ const GAMES=[
 {id:'trifit',cat:'spa',name:'Triangle Fit',blurb:'Fit the pieces into the outline',how:'Drag every piece into the outline until it is filled exactly. Pieces do not rotate.',low:true,fmt:fmtTime,play:triFit},
 {id:'sort4',cat:'log',name:'Colour Sort',blurb:'Sort the colours into their own tubes',how:'Tap a tube, then another to pour its top colour across. You can pour only onto the same colour or into an empty tube.',low:true,fmt:v=>v+' moves',play:colourSort(4,2)},
 {id:'sort6',cat:'log',name:'Colour Sort 6',blurb:'Six colours, eight tubes',how:'Tap a tube, then another to pour its top colour across. You can pour only onto the same colour or into an empty tube.',low:true,long:true,fmt:v=>v+' moves',play:colourSort(6,2)},
+{id:'trayq',cat:'log',name:'Tray Queue',blurb:'Free the right trays to catch the cups',how:'Cups arrive in the order shown. Tap a tray to move it to the dock, where it catches cups of its colour and leaves when full. A tray can leave the box only when nothing is above it. Keep the dock from jamming.',low:true,fmt:fmtTime,play:trayQueue},
 {id:'calc4',cat:'num',name:'Calcudoku',blurb:'Sudoku with arithmetic cages',how:'Fill each row and column with 1 to 4, no repeats. The numbers in each outlined cage must make its target using its sign.',low:true,fmt:fmtTime,play:calcu(4)},
 {id:'calc5',cat:'num',name:'Calcudoku 5',blurb:'The bigger 5 by 5 version',how:'Fill each row and column with 1 to 5, no repeats. The numbers in each outlined cage must make its target using its sign.',low:true,long:true,fmt:fmtTime,play:calcu(5)},
 {id:'nono5',cat:'log',name:'Nonogram',blurb:'Shade squares to match the clues',how:'Each clue lists the runs of shaded squares in that row or column, in order, with at least one gap between runs.',low:true,fmt:fmtTime,play:nono(5)},
@@ -516,6 +532,65 @@ function colourSort(k,spare){return a=>{
   a.stage.append(wrap,el('div',{class:'rowb'},btn('Undo','btn ghost',undo),btn('Start again','btn ghost',reset)));
   draw();
 }}
+
+function trayQueue(a){
+  const W=6,HT=6,K=4,SLOTS=3,cols=['#e5484d','#3b82f6','#30a46c','#d98a00'];
+  const g=Array(W*HT).fill(-1),trays=[],queue=[];
+  /* pack the box with rectangular trays */
+  for(let i=0;i<W*HT;i++){
+    if(g[i]>=0)continue;const r=Math.floor(i/W),c=i%W,opts=[];
+    for(let h=1;h<=2;h++)for(let w=1;w<=3;w++){
+      if(w*h===1||c+w>W||r+h>HT)continue;let ok=true;
+      for(let y=0;y<h&&ok;y++)for(let x=0;x<w;x++)if(g[(r+y)*W+c+x]>=0){ok=false;break}
+      if(ok)opts.push([w,h]);
+    }
+    const[w,h]=opts.length?opts[rnd(opts.length)]:[1,1],id=trays.length;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)g[(r+y)*W+c+x]=id;
+    trays.push({id,r,c,w,h,cap:w*h,col:rnd(K),fill:0,state:'board'});
+  }
+  const free=(t,inBox)=>{for(let y=0;y<t.r;y++)for(let x=t.c;x<t.c+t.w;x++)if(inBox(trays[g[y*W+x]]))return false;return true};
+  /* build the cup order by playing a winning game with only two dock spaces, so three is always enough */
+  {
+    const left=new Set(trays.map(t=>t.id)),act=[],need=new Map();
+    while(left.size||act.length){
+      while(act.length<2&&left.size){const fr=trays.filter(t=>left.has(t.id)&&free(t,o=>left.has(o.id))),t=fr[rnd(fr.length)];left.delete(t.id);act.push(t);need.set(t.id,t.cap)}
+      const col=act[rnd(act.length)].col,tgt=act.find(t=>t.col===col);
+      queue.push(col);need.set(tgt.id,need.get(tgt.id)-1);if(!need.get(tgt.id))act.splice(act.indexOf(tgt),1);
+    }
+  }
+  const dock=[];let qi=0,flowing=false,over=false;
+  const onBoard=o=>o.state==='board';
+  const qEl=el('div',{class:'tq-q'}),dEl=el('div',{class:'tq-d'}),bEl=el('div',{class:'tq-b'});
+  trays.forEach(t=>{
+    t.el=el('button',{type:'button',class:'tq-t','aria-label':'Tray',onclick:()=>tap(t)});
+    t.el.style.cssText='grid-column:'+(t.c+1)+'/span '+t.w+';grid-row:'+(t.r+1)+'/span '+t.h+';background:'+cols[t.col]+';grid-template-columns:repeat('+t.w+',1fr)';
+    for(let k=0;k<t.cap;k++)t.el.append(el('i'));bEl.append(t.el);
+  });
+  function draw(){
+    qEl.innerHTML='';qEl.append(el('b',{text:'Next'}));
+    queue.slice(qi,qi+11).forEach((c,k)=>{const d=el('i',k?null:{class:'first'});d.style.background=cols[c];qEl.append(d)});
+    if(queue.length-qi>11)qEl.append(el('small',{text:'+'+(queue.length-qi-11)}));
+    dEl.innerHTML='';
+    for(let s=0;s<SLOTS;s++){const t=dock[s],d=el('div',t?{class:'on'}:{text:'Empty'});if(t){d.style.background=cols[t.col];for(let k=0;k<t.cap;k++)d.append(el('i',k<t.fill?{class:'f'}:null))}dEl.append(d)}
+    trays.forEach(t=>{t.el.hidden=t.state!=='board';t.el.classList.toggle('free',t.state==='board'&&free(t,onBoard))});
+  }
+  function step(){
+    if(over)return;
+    const tgt=dock.find(t=>t.col===queue[qi]);
+    if(!tgt){flowing=false;if(dock.length>=SLOTS){over=true;a.finish({won:false,msg:'Jammed',note:'The dock is full and no tray matches the next cup.'})}return}
+    tgt.fill++;qi++;if(tgt.fill===tgt.cap){tgt.state='done';dock.splice(dock.indexOf(tgt),1)}
+    draw();
+    if(qi>=queue.length){over=true;return a.finish({score:secs(),msg:'Every cup caught'})}
+    a.after(110,step);
+  }
+  function tap(t){
+    if(over||t.state!=='board')return;
+    if(!free(t,onBoard)||dock.length>=SLOTS){t.el.classList.add('shake');a.after(300,()=>t.el.classList.remove('shake'));return}
+    t.state='dock';dock.push(t);draw();if(!flowing){flowing=true;step()}
+  }
+  a.stage.append(qEl,dEl,bEl,el('p',{class:'note',text:'Bright trays are free to leave through the top. Faded ones are blocked.'}));
+  const secs=a.clock();draw();
+}
 
 function calcu(n){return a=>{
   const N=n*n,X='\u00d7',M='\u2212',Dv='\u00f7';let sol,cage,cages;
